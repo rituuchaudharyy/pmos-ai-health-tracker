@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PMOS AI Health Tracker – Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Caveat:wght@500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3eff8;--sf:#fff;--ink:#2a1a40;--mut:#6e6285;--ln:#d9d0e6;--plum:#4a2575;--onplum:#fff;--gold:#f2b134;--ac:#2a8f86;--acs:#dcf0ed;--rose:#e5506f;--am:#d98e0b;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171222;--sf:#221b32;--ink:#efeaf8;--mut:#a79fba;--ln:#3a3150;--plum:#2b1749;--ac:#4fc0c8;--acs:#173a40;--rose:#ee7a9c;--am:#e3b04b;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171222;--sf:#221b32;--ink:#efeaf8;--mut:#a79fba;--ln:#3a3150;--plum:#2b1749;--ac:#4fc0c8;--acs:#173a40;--rose:#ee7a9c;--am:#e3b04b;--bad:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;line-height:1.2;margin:0}
+.hand{font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-size:21px;line-height:1.2}
+.wrap{max-width:900px;margin:0 auto;padding:18px 18px 40px}
+header{background:var(--plum);color:var(--onplum);box-shadow:0 0 0 100vmax var(--plum);clip-path:inset(0 -100vmax);margin:-18px 0 14px;padding:22px 0 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-size:30px;font-weight:700}
+header .hand{color:var(--gold);margin:2px 0 0;font-size:22px}
+.badge{background:var(--gold);color:#3a2a05;border-radius:4px;padding:2px 10px;font-size:14px;font-weight:600;transform:rotate(-2deg)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-bottom:22px}
+nav button{background:none;border:0;color:var(--mut);font:600 16px "Source Sans 3",system-ui,sans-serif;padding:8px 14px 12px;cursor:pointer;white-space:nowrap}
+nav button[aria-current="page"]{color:var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6'%3E%3Cpath d='M0 3 Q4 0 8 3 T16 3' fill='none' stroke='%23e5506f' stroke-width='2'/%3E%3C/svg%3E") repeat-x bottom/16px 6px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.hero{display:grid;grid-template-columns:230px 1fr;gap:28px;align-items:center;margin-bottom:8px}
+.ring{width:100%;height:auto}
+.rd{font:700 34px "Bricolage Grotesque",system-ui,sans-serif;fill:var(--ink)}
+.rs{font:400 15px "Source Sans 3",system-ui,sans-serif;fill:var(--mut)}
+.sticky{background:#ffe08a;color:#3a2a05;padding:14px 18px 12px;transform:rotate(-1.2deg);box-shadow:2px 4px 0 rgba(0,0,0,.14);max-width:420px}
+.sticky .big{font:700 28px "Bricolage Grotesque",system-ui,sans-serif;margin:2px 0 4px}
+.sticky p{margin:4px 0;font-size:16px}
+.stats{display:flex;flex-wrap:wrap;gap:14px 0;margin:22px 0 26px}
+.stats div{flex:1 1 150px;padding:2px 14px;border-left:4px solid var(--gold)}
+.stats b{display:block;font:700 28px "Bricolage Grotesque",system-ui,sans-serif}
+.stats span{color:var(--mut);font-size:15px}
+.card{margin:0 0 30px}
+.card h2{font-size:21px;margin-bottom:6px}
+.card.sheet{background:var(--sf);border-left:8px solid var(--rose);border-radius:2px 10px 10px 2px;padding:16px 18px 18px;margin-bottom:18px}
+.note{color:var(--mut);font-size:15px}
+label{display:block;font-weight:600;font-size:15px;margin:10px 0 3px}
+input[type=date],input[type=number],input[type=text],select{width:100%;padding:9px 10px;border:0;border-bottom:2px solid var(--ln);border-radius:0;background:transparent;color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--rose)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px}
+.chk label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
+.btn{background:var(--plum);color:var(--onplum);border:0;border-radius:6px;padding:10px 20px;font:600 16px "Source Sans 3",system-ui,sans-serif;cursor:pointer;margin-top:14px}
+:root[data-theme="dark"] .btn{background:#b794f4;color:#1c0f33}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{background:#b794f4;color:#1c0f33}}
+.btn.alt{background:none;color:var(--ink);border:2px solid var(--ln);margin-right:8px}
+.btn.del{background:none;color:var(--bad);border:0;padding:2px 6px;margin:0;font-size:14px;text-decoration:underline}
+.msg{min-height:22px;margin-top:10px;font-weight:600}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ac)}
+.dr{display:flex;align-items:center;gap:12px;margin:7px 0}
+.dr>span:first-child{width:140px;font-size:15px;flex:none}
+.dots{display:flex;gap:3px;flex:1;min-width:0}
+.dot{flex:1;max-width:14px;aspect-ratio:1;border-radius:50%;border:2px solid var(--rose)}
+.dot.on{background:var(--rose)}.dot.na{border:2px dashed var(--ln)}
+.list{width:100%;border-collapse:collapse}
+.list td{padding:9px 6px 9px 0;border-bottom:1px dashed var(--ln);font-size:16px;vertical-align:top}
+.tag{font-size:13px;font-weight:600;color:var(--ac)}
+.tag.p{color:var(--rose)}.tag.l{color:var(--am)}
+.legend{display:flex;gap:16px;font-size:15px;color:var(--mut);margin-top:4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.rep{background:var(--sf);padding:18px 20px;border-radius:2px}
+.rep h3{font-size:17px;margin:14px 0 4px}
+.rep ul{margin:4px 0 0;padding-left:20px}
+.disc{font-size:14px;color:var(--mut);margin-top:30px}
+@media (max-width:640px){.hero{grid-template-columns:1fr;justify-items:center}.ring{max-width:210px}.dr>span:first-child{width:96px}}
+@media print{.noprint{display:none!important}body{background:#fff;color:#000}.rep{padding:0}}
+nav svg{display:none}
+textarea{width:100%;min-height:90px;background:transparent;color:var(--ink);border:2px solid var(--ln);border-radius:4px;font:13px monospace;margin-top:8px;padding:8px}
+.gate{max-width:420px;margin:30px auto}.gate .btn{display:block;width:100%;margin-right:0}.gate .btn.alt{margin-top:10px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--plum);color:#fff;padding:9px 18px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+@media (max-width:720px){
+nav{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--sf);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;overflow:visible;z-index:20}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:4px 2px}
+nav svg{display:block}
+nav button[aria-current="page"]{background:none;color:var(--rose)}
+.wrap{padding-bottom:100px}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.sg{margin-top:10px}.sg .hand{color:var(--rose)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{border:2px solid var(--rose);border-radius:4px;padding:1px 12px;font-size:15px}
+a{color:var(--rose)}
+@media (min-width:641px){.dr>span:first-child{width:190px}}
+.inf{border-bottom:1px dashed var(--ln);padding:6px 0}
+.inf summary{cursor:pointer;font-weight:600;color:var(--rose);font-size:17px}
+.inf p{margin:6px 0;font-size:15px}
+.pat{background:#ffe08a;color:#3a2a05;padding:8px 12px;margin:10px 0;font-size:15px;transform:rotate(-.5deg)}
+.lo{background:none;border:2px solid var(--onplum);color:var(--onplum);border-radius:6px;padding:3px 12px;font:600 14px "Source Sans 3",system-ui,sans-serif;cursor:pointer}
+input[type=email],input[type=password]{width:100%;padding:9px 10px;border:0;border-bottom:2px solid var(--ln);border-radius:0;background:transparent;color:var(--ink);font:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="noprint"><div><h1>PMOS AI Health Tracker</h1><p class="hand">your cycle, your notes, all in one place</p></div><div style="display:flex;gap:12px;align-items:center"><span class="badge" id="badge"></span><button class="lo" id="out" onclick="logout()" hidden>Log out</button></div></header>
+<nav class="noprint" id="nav"></nav>
+<main id="view"></main>
+
+</div>
+<div id="toast" role="status"></div>
+<script>
+const API='/api';let TOK=null,U={cur:null},am='in',q=Promise.resolve();
+try{TOK=localStorage.getItem('pmos-token')}catch(e){}
+async function api(path,o={}){
+  let r;
+  try{r=await fetch(API+path,{method:o.method||'GET',headers:{'Content-Type':'application/json',...(TOK?{Authorization:'Bearer '+TOK}:{})},body:o.body?JSON.stringify(o.body):undefined})}
+  catch(e){throw new Error('Cannot reach the server. Is the backend running?')}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const d=j&&j.detail;throw new Error(typeof d==='string'?d:'Please check your entries and try again.')}
+  return j}
+const TABS=[['overview','Home','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['log','Add today','M12 5v14M5 12h14'],['history','Diary','M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM9 4v16'],['summary','Doctor','M7 3v6a4 4 0 008 0V3M11 13v3a4 4 0 008 0v-2'],['me','Me','M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0']];
+let S={periods:[],logs:[],labs:[],sample:false},tab='overview',msg=null;
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dt=s=>new Date(s+'T00:00:00');
+const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const fmt=s=>dt(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const today=iso(new Date());
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+let uid=0;const nid=()=>Date.now().toString(36)+(uid++);
+const SG=['Skin and hair','Body','Cycle'];
+const SYM=[['acne','Acne','Skin and hair'],['hirs','Excess facial or body hair','Skin and hair'],['hair','Scalp hair thinning','Skin and hair'],['skin','Dark skin patches','Skin and hair'],['fatigue','Fatigue','Body'],['pelvic','Pelvic pain','Body'],['bloat','Bloating','Body'],['weight','Weight gain','Body'],['crave','Sugar cravings','Body'],['head','Headache','Body'],['spot','Spotting between periods','Cycle'],['heavy','Heavy bleeding','Cycle']];
+
+function save(){q=q.then(()=>api('/data',{method:'PUT',body:S})).catch(e=>toast('Could not save: '+e.message))}
+function seed(){const kp={name:S.name,pin:S.pin,onboarded:S.onboarded};
+  let s=add(today,-12);const st=[s];
+  [33,29,38,31,35].forEach(l=>{s=add(s,-l);st.push(s)});
+  S={periods:st.map(x=>({id:nid(),start:x})),logs:[],labs:[],sample:true};
+  for(let i=29;i>=0;i--){if(i%7===3)continue;const r=k=>Math.abs(Math.sin(i*k+3));
+    S.logs.push({id:nid(),date:add(today,-i),mood:1+Math.min(4,Math.floor(r(1.7)*5)),stress:1+Math.min(4,Math.floor(r(2.3)*5)),sleep:+(5.5+r(3.1)*3).toFixed(1),acne:r(4.1)>.6,fatigue:r(5.3)>.55,pelvic:r(6.7)>.8,hair:r(7.9)>.85,bloat:r(8.3)>.6,weight:r(9.1)>.9,crave:r(2.9)>.7,hirs:r(3.7)>.75,skin:r(5.9)>.92,head:r(1.3)>.8,spot:r(6.1)>.93,heavy:r(4.7)>.95})}
+  S.labs=[{id:nid(),date:add(today,-20),name:'Fasting glucose',value:92,unit:'mg/dL'}];
+  Object.assign(S,kp);save();
+}
+function cyc(){const a=S.periods.map(p=>p.start).sort();const c=[];for(let i=1;i<a.length;i++)c.push({from:a[i-1],to:a[i],len:diff(a[i-1],a[i])});return{starts:a,c}}
+function est(){
+  const{starts,c}=cyc();
+  if(c.length<3)return{ok:false,need:3-c.length};
+  const l=c.slice(-3).map(x=>x.len),m=Math.round(avg(l)),last=starts[starts.length-1];
+  return{ok:true,date:add(last,m),lo:add(last,Math.min(...l)),hi:add(last,Math.max(...l)),m,wide:Math.max(...l)-Math.min(...l)>7};
+}
+function chart(ser,min,max){
+  const W=600,H=170,p=30,n=Math.max(...ser.map(s=>s.vals.length));
+  let g='';
+  for(let i=0;i<=4;i++){const y=p+(H-2*p)*i/4;g+=`<line x1="${p}" x2="${W-8}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="${p-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mut)">${Math.round(max-(max-min)*i/4)}</text>`}
+  ser.forEach(s=>{
+    const pts=s.vals.map((v,i)=>[p+(W-p-8)*(n===1?.5:i/(n-1)),H-p-(H-2*p)*(v-min)/(max-min)]);
+    g+=`<polyline fill="none" stroke="${s.color}" stroke-width="2.5" points="${pts.map(q=>q.join(',')).join(' ')}"/>`+pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="${s.color}"/>`).join('');
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart" style="width:100%;height:auto">${g}</svg>`;
+}
+function sliderRow(id,label,v){return `<label for="${id}">${label}: <span id="${id}v">${v}</span></label><input type="range" id="${id}" min="1" max="5" value="${v}" oninput="$('#${id}v').textContent=this.value">`}
+
+function overview(){
+  const{c,starts}=cyc(),e=est(),lens=c.map(x=>x.len),last=starts[starts.length-1];
+  const day=last?diff(last,today)+1:null,av=lens.length?Math.round(avg(lens)):null;
+  const pr=day&&av?Math.min(1,day/av):0,R=88,C=2*Math.PI*R,ang=pr*2*Math.PI-Math.PI/2;
+  const ring=`<svg viewBox="0 0 220 220" class="ring" role="img" aria-label="Cycle day ${day||'unknown'}"><circle cx="110" cy="110" r="${R}" fill="none" stroke="var(--ln)" stroke-width="14"/><circle cx="110" cy="110" r="${R}" fill="none" stroke="var(--rose)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pr} ${C}" transform="rotate(-90 110 110)"/>${pr?`<circle cx="${110+R*Math.cos(ang)}" cy="${110+R*Math.sin(ang)}" r="9" fill="var(--gold)" stroke="var(--bg)" stroke-width="3"/>`:''}<text x="110" y="114" text-anchor="middle" class="rd">${day?'Day '+day:'No data'}</text><text x="110" y="138" text-anchor="middle" class="rs">${av?(day>av?'longer than usual':'of about '+av):'add a period start'}</text></svg>`;
+  const l30=S.logs.filter(l=>diff(l.date,today)<30&&diff(l.date,today)>=0).sort((a,b)=>a.date<b.date?-1:1);
+  let st=0;while(S.logs.some(l=>l.date===add(today,-st)))st++;let note=e.ok?`<div class="sticky"><span class="hand">next period, roughly</span><div class="big">${fmt(e.date)}</div><p>Likely between ${fmt(e.lo)} and ${fmt(e.hi)}, going by your last 3 cycles (about ${e.m} days each).${e.wide?' They have varied by over a week, so take it loosely.':''}</p><p class="hand">just an estimate, it can be wrong!</p></div>`
+    :`<div class="sticky"><span class="hand">no estimate yet</span><p>Add ${e.need} more period start date${e.need>1?'s':''} (it needs 3 full cycles). Everything else works without it.</p></div>`;
+  let h=`<div class="hero">${ring}<div><h2 style="font-size:24px;margin-bottom:12px">${S.name?'Hi '+esc(S.name)+'. Here’s your cycle':'Where you are in this cycle'}</h2>${note}<button class="btn" onclick="go('log')">Log today</button></div></div>
+  <div class="stats"><div><b>${c.length}</b><span>cycles logged</span></div><div><b>${av?av+' days':'–'}</b><span>usual cycle length</span></div><div><b>${last?fmt(last):'–'}</b><span>last period started</span></div><div><b>${st} day${st===1?'':'s'}</b><span>check-in streak</span></div></div>`;
+  h+=todayCard()+`<div class="card"><h2>Cycle length so far</h2>`+(lens.length>1?chart([{vals:lens,color:'var(--rose)'}],Math.floor(Math.min(...lens)-3),Math.ceil(Math.max(...lens)+3))+`<p class="note">Days between period starts, oldest on the left.</p>`:`<p class="note">Add a few period start dates and the chart appears here.</p>`)+`</div>`;
+  h+=backtest(lens)+`<div class="card"><h2>Mood and stress, last 30 days</h2>`;
+  if(l30.length>1)h+=chart([{vals:l30.map(l=>l.mood),color:'var(--ac)'},{vals:l30.map(l=>l.stress),color:'var(--am)'}],1,5)+`<div class="legend"><span><i style="background:var(--ac)"></i>Mood (5 is good)</span><span><i style="background:var(--am)"></i>Stress (5 is high)</span></div><p class="note">${30-l30.length} days have no entry and are left out rather than guessed. You slept ${avg(l30.map(l=>+l.sleep)).toFixed(1)} hours a night on average.</p>`;
+  else h+=`<p class="note">A few daily check-ins and you’ll see the trend.</p>`;
+  h+=`</div><div class="card" id="sym"><h2>Symptoms, day by day</h2>`;
+  const dots=k=>{let o='';for(let i=29;i>=0;i--){const d=add(today,-i),l=S.logs.find(x=>x.date===d);o+=`<i class="dot ${l?(l[k]?'on':'off'):'na'}" title="${fmt(d)}"></i>`}return o};
+  SYM.forEach(([k,n])=>h+=`<div class="dr"><span>${n}</span><span class="dots">${dots(k)}</span></div>`);
+  return h+`<p class="note">Last 30 days, oldest on the left. Filled means you had it, outlined means you didn’t, dashed means nothing was logged.</p></div>`;
+}
+function logView(){
+  return `<div class="card sheet"><h2>Period start</h2><label for="pd">First day of period</label><input type="date" id="pd" value="${today}" max="${today}"><button class="btn" onclick="addPeriod()">Save period start</button></div>
+  <div class="card sheet"><h2>Daily check-in</h2><div class="row"><div><label for="ld">Date</label><input type="date" id="ld" value="${today}" max="${today}" onchange="fillLog()"></div><div><label for="ls">Sleep (hours)</label><input type="number" id="ls" min="0" max="24" step="0.5" value="7"></div></div>
+  <div class="row"><div>${sliderRow('lm','Mood (1 low, 5 good)',3)}</div><div>${sliderRow('lt','Stress (1 low, 5 high)',2)}</div></div>
+  <label>Symptoms today (tick all that apply)</label>${symBoxes()}<div id="sinfo"></div>
+  <p class="note">Saving a date that already has a check-in replaces it, so you can correct mistakes.</p><button class="btn" onclick="addLog()">Save check-in</button></div>
+  <div class="card sheet"><h2>Lab record (optional)</h2><div class="row"><div><label for="bn">Test name</label><input type="text" id="bn" placeholder="e.g. Fasting glucose"></div><div><label for="bv">Value</label><input type="number" id="bv" step="any"></div><div><label for="bu">Unit</label><input type="text" id="bu" placeholder="e.g. mg/dL"></div><div><label for="bd">Test date</label><input type="date" id="bd" value="${today}" max="${today}"></div></div>
+  <button class="btn" onclick="addLab()">Save lab record</button></div>`;
+}
+function history(){
+  const rows=[
+    ...S.periods.map(p=>({d:p.start,t:'p',id:p.id,k:'periods',x:'Period started'})),
+    ...S.logs.map(l=>({d:l.date,t:'d',id:l.id,k:'logs',x:`Mood ${l.mood}/5, stress ${l.stress}/5, sleep ${l.sleep} h`+(SYM.filter(([k])=>l[k]).length?'. '+SYM.filter(([k])=>l[k]).map(s=>s[1]).join(', '):'')})),
+    ...S.labs.map(b=>({d:b.date,t:'l',id:b.id,k:'labs',x:`${esc(b.name)}: ${b.value} ${esc(b.unit)}`}))
+  ].sort((a,b)=>a.d<b.d?1:-1);
+  const tg={p:'<span class="tag p">Period</span>',d:'<span class="tag">Check-in</span>',l:'<span class="tag l">Lab</span>'};
+  return `<div class="card"><h2>All entries (${rows.length})</h2>`+(rows.length?`<table class="list">${rows.map(r=>`<tr><td style="white-space:nowrap">${fmt(r.d)}</td><td>${tg[r.t]}</td><td>${r.x}</td><td><button class="btn del" onclick="del('${r.k}','${r.id}')" aria-label="Delete entry">Delete</button></td></tr>`).join('')}</table>`:'<p class="note">Nothing logged yet. Use Add entry to start.</p>')+
+  `<p style="margin-top:16px"><button class="btn alt" onclick="resetSample()">Load sample data</button><button class="btn alt" onclick="clearAll()">Delete all data</button></p></div>`;
+}
+function summaryView(){
+  return `<div class="card noprint"><h2>Pick the dates your doctor should see</h2><div class="row"><div><label for="rf">From</label><input type="date" id="rf" value="${add(today,-90)}"></div><div><label for="rt">To</label><input type="date" id="rt" value="${today}"></div></div>
+  <div class="chk"><label><input type="checkbox" id="rm" checked> Include mood and stress</label><label><input type="checkbox" id="rl" checked> Include lab records</label></div>
+  <button class="btn" onclick="buildRep()">Build summary</button></div><div id="rep" class="card rep"></div>`;
+}
+function buildRep(){
+  const f=$('#rf').value,t=$('#rt').value;
+  if(!f||!t||f>t){$('#rep').innerHTML='<p class="msg err">Choose a start date that is on or before the end date.</p>';return}
+  const inr=d=>d>=f&&d<=t,{c,starts}=cyc();
+  const ps=starts.filter(inr),cs=c.filter(x=>inr(x.to)),ls=S.logs.filter(l=>inr(l.date)),bs=S.labs.filter(b=>inr(b.date));
+  let h=`<h2>Health summary: ${fmt(f)} to ${fmt(t)}</h2><p class="note">Generated ${fmt(today)} from user-entered data${S.sample?' (synthetic sample data)':''}.</p>`;
+  h+=`<h3>Menstrual cycle</h3>`+(ps.length?`<ul><li>Period start dates: ${ps.map(fmt).join('; ')}</li>`+(cs.length?`<li>Cycle lengths: ${cs.map(x=>x.len+' d').join(', ')} (average ${Math.round(avg(cs.map(x=>x.len)))} d, range ${Math.min(...cs.map(x=>x.len))} to ${Math.max(...cs.map(x=>x.len))} d)</li>`:'')+`</ul>`:'<p>No period dates recorded in this range.</p>');
+  h+=`<h3>Daily check-ins (${ls.length} days logged)</h3>`;
+  if(ls.length){h+=`<ul>`+SYM.filter(([k])=>ls.some(l=>l[k])).map(([k,n])=>`<li>${n}: ${ls.filter(l=>l[k]).length} of ${ls.length} logged days</li>`).join('')+`<li>Average sleep: ${avg(ls.map(l=>+l.sleep)).toFixed(1)} h</li>`+($('#rm').checked?`<li>Average mood: ${avg(ls.map(l=>l.mood)).toFixed(1)}/5; average stress: ${avg(ls.map(l=>l.stress)).toFixed(1)}/5 (self-reported)</li>`:'')+`</ul>`}else h+='<p>No check-ins in this range.</p>';
+  if($('#rl').checked){h+=`<h3>Lab records entered</h3>`+(bs.length?`<ul>${bs.sort((a,b)=>a.date<b.date?-1:1).map(b=>`<li>${fmt(b.date)}: ${esc(b.name)} ${b.value} ${esc(b.unit)}</li>`).join('')}</ul>`:'<p>None in this range.</p>')}
+  h+=`<p class="disc">This document summarises information entered by the user. It is not a diagnosis, and values are shown without clinical interpretation.</p>
+  <p class="noprint"><button class="btn alt" onclick="copyRep()">Copy text</button><button class="btn alt" onclick="window.print()">Print or save as PDF</button></p><p class="msg noprint" id="cm"></p>`;
+  $('#rep').innerHTML=h;
+}
+function copyRep(){const tx=$('#rep').innerText;try{navigator.clipboard.writeText(tx).then(()=>$('#cm').textContent='Copied.',()=>$('#cm').textContent='Copy was blocked. Select the text and copy it manually.')}catch(e){$('#cm').textContent='Copy was blocked. Select the text and copy it manually.'}}
+
+let unlocked=false;
+async function hash(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pmos:'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'x'+btoa(p)}}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2400)}
+function gate(){
+  if(!U.cur){authView();return true}
+  if(!S.onboarded){$('#nav').innerHTML='';$('#badge').textContent='';$('#view').innerHTML=`<div class="gate"><h2>Welcome</h2><p>Let’s set things up. What should we call you?</p><label for="gn">Your name (optional)</label><input type="text" id="gn" maxlength="30" autocomplete="off" value="${esc(S.name||'')}"><button class="btn" onclick="startApp(false)">Start fresh</button><button class="btn alt" onclick="startApp(true)">Explore with sample data</button><p class="note">Nothing leaves your device.</p></div>`;return true}
+  return false}
+async function enter(){
+  const d=await api('/data'),ad=a=>a.map(x=>({...x,id:nid()}));
+  S={periods:ad(d.periods),logs:ad(d.logs),labs:ad(d.labs),sample:d.sample,name:d.name,onboarded:d.onboarded||d.periods.length>0||d.logs.length>0};
+  U.cur=d.email;tab='overview';msg=null}
+function authView(){
+  $('#nav').innerHTML='';$('#badge').textContent='';
+  const up=am==='up';
+  $('#view').innerHTML=`<div class="gate"><h2>${up?'Create your account':'Welcome back'}</h2>${up?'<label for="an">Your name</label><input type="text" id="an" maxlength="30" autocomplete="name">':''}<label for="ae">Email</label><input type="email" id="ae" autocomplete="email"><label for="ap">Password${up?' (at least 6 characters)':''}</label><input type="password" id="ap" autocomplete="${up?'new-password':'current-password'}" onkeydown="if(event.key==='Enter')doAuth()"><button class="btn" onclick="doAuth()">${up?'Sign up':'Log in'}</button><p class="note">${up?'Already have an account?':'New here?'} <a href="#" onclick="am='${up?'in':'up'}';render();return false">${up?'Log in':'Create an account'}</a></p><p class="note">Your account and records are saved on the server, so you can log in from any device. Use a password you don’t use anywhere else.</p></div>`;
+}
+async function doAuth(){
+  const em=$('#ae').value.trim().toLowerCase(),pw=$('#ap').value;
+  if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a valid email address');
+  try{
+    let t;
+    if(am==='up'){
+      const nm=$('#an').value.trim();
+      if(!nm)return toast('Enter your name');
+      if(pw.length<6)return toast('Use at least 6 characters for the password');
+      t=await api('/signup',{method:'POST',body:{name:nm,email:em,password:pw}})}
+    else t=await api('/login',{method:'POST',body:{email:em,password:pw}});
+    TOK=t.token;try{localStorage.setItem('pmos-token',TOK)}catch(e){}
+    await enter();render();
+  }catch(e){toast(e.message)}
+}
+async function logout(){await q;TOK=null;U.cur=null;try{localStorage.removeItem('pmos-token')}catch(e){}S={periods:[],logs:[],labs:[],sample:false};am='in';render();toast('You are logged out')}
+function startApp(sample){const n=$('#gn').value.trim();if(sample)seed();else S={periods:[],logs:[],labs:[],sample:false};S.name=n;S.onboarded=true;save();render()}
+
+
+function fillLog(){const l=S.logs.find(x=>x.date===$('#ld').value)||{mood:3,stress:2,sleep:7};$('#lm').value=l.mood;$('#lmv').textContent=l.mood;$('#lt').value=l.stress;$('#ltv').textContent=l.stress;$('#ls').value=l.sleep;SYM.forEach(([k])=>$('#s_'+k).checked=!!l[k]);liveInfo()}
+function backtest(l){
+  const T=t=>`<div class="card"><h2>How reliable is the estimate?</h2>${t}</div>`;
+  if(l.length<5)return T(`<p class="note">You have ${l.length} cycle${l.length===1?'':'s'} logged. At least 5 are needed to test the estimate against your own history, so treat it as a rough guess for now.</p>`);
+  const M={'Same as last cycle':a=>a[a.length-1],'Average of last 3':a=>avg(a.slice(-3)),'Average of all so far':a=>avg(a)},r=[];
+  for(const[n,f]of Object.entries(M)){const e=[];for(let i=3;i<l.length;i++)e.push(Math.abs(f(l.slice(0,i))-l[i]));r.push([n,avg(e)])}
+  const best=r.reduce((a,b)=>b[1]<a[1]?b:a);
+  return T(`<p class="note">I replayed your history: for each past cycle, each method guessed its length using only the cycles before it. Smaller is better.</p>`+r.map(x=>`<div class="dr"><span style="flex:1;width:auto">${x[0]}</span><b>${x[1].toFixed(1)} days off</b></div>`).join('')+`<p>${best[0]==='Average of last 3'?'The method behind your estimate did best on your data.':'“'+best[0]+'” beat the method behind your estimate on your data.'} That is only ${l.length-3} test cycles, so it’s a small check, not proof.</p>`);
+}
+function me(){
+  return `<div class="card sheet"><h2>Profile</h2><label for="mn">Name</label><input type="text" id="mn" value="${esc(S.name||'')}" maxlength="30"><button class="btn" onclick="S.name=$('#mn').value.trim();save();toast('Name saved')">Save name</button></div>
+  <div class="card sheet"><h2>Account</h2><p>Signed in as ${esc(U.cur)}.</p><button class="btn" onclick="logout()">Log out</button></div>
+  <div class="card sheet"><h2>Backup and restore</h2><p class="note">Make a backup as text and keep it somewhere safe. To restore or move to another device, paste it here and press Restore.</p><textarea id="bk" aria-label="Backup text"></textarea><br><button class="btn alt" onclick="bkFill()">Make backup text</button><button class="btn alt" onclick="bkRestore()">Restore from text</button></div>
+  <div class="card sheet"><h2>Other</h2><button class="btn alt" onclick="document.documentElement.dataset.theme='light'">Light</button><button class="btn alt" onclick="document.documentElement.dataset.theme='dark'">Dark</button><button class="btn alt" onclick="resetSample();toast('Sample data loaded')">Load sample data</button><button class="btn alt" onclick="clearAll()">Delete all data</button></div>`;
+}
+function bkFill(){const t=$('#bk');t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}toast('Backup text ready. Copy and keep it safe.')}
+function bkRestore(){try{const d=JSON.parse($('#bk').value);if(!Array.isArray(d.periods)||!Array.isArray(d.logs)||!Array.isArray(d.labs))throw 0;const pin=S.pin;S=Object.assign({sample:false,name:''},d);S.pin=pin;S.onboarded=true;save();render();toast('Backup restored')}catch(e){toast('That text isn’t a valid backup')}}
+const INFO={
+acne:["Oil glands in the skin make extra oil, which blocks pores and causes breakouts, often on the jaw, chin, chest or back.","Higher androgens (hormones everyone has, but PCOS can raise them) boost oil production. High insulin can push androgens up further.","Stress, some skin products, and ordinary hormone shifts around periods.","Acne is deep, painful, leaves scars, or hasn’t improved after a few months of care."],
+hirs:["Hair follicles on the face, chest, back or belly are growing thicker, darker hair.","Raised androgens, often linked to the body responding poorly to insulin.","Family background, and less often thyroid or adrenal conditions.","Hair grows very fast, or comes with a deepening voice or muscle change."],
+hair:["Scalp hair follicles are shrinking, so strands get thinner, often along the parting or crown.","Raised androgens make follicles sensitive and shorten the hair’s growth phase.","Low iron, thyroid problems, crash dieting, stress or illness.","Hair falls out suddenly, in patches, or in large clumps."],
+skin:["Dark, velvety patches (often neck, underarms or groin) show skin cells reacting to a lot of insulin.","Insulin resistance: the body makes extra insulin to keep blood sugar normal, and skin cells respond by multiplying and darkening.","Friction, some medicines, and other hormone conditions.","You notice it, since it is worth mentioning soon. Doctors often check blood sugar and insulin."],
+fatigue:["Energy may be dipping because blood sugar swings up and down, or sleep is not restful.","Insulin resistance, poor sleep or sleep apnoea (more common in PCOS), and stress.","Low iron or haemoglobin, thyroid problems, low vitamin D, or not enough food or sleep.","You stay exhausted despite rest, snore loudly, or feel breathless or dizzy."],
+pelvic:["The ovaries may be releasing eggs irregularly, and the womb lining may build up and then shed with cramps.","Irregular ovulation, enlarged ovaries with many small follicles, and cramps after long gaps between periods.","Endometriosis, ovarian cysts, infections or urinary problems.","Pain is sudden, severe or one-sided, or comes with fever, vomiting or fainting. Get help urgently."],
+bloat:["The gut is slowing down and holding gas or fluid.","Hormone and insulin shifts, and enlarged ovaries pressing on the belly.","IBS, food intolerances, constipation, or the days before a period.","It lasts for weeks, keeps getting worse, or comes with weight loss or bleeding."],
+weight:["High insulin tells the body to store fat, especially around the belly, and makes it harder to burn.","Insulin resistance and hormone changes, alongside sleep, stress, food and activity.","Thyroid conditions, some medicines, and life changes.","Weight changes quickly without a clear reason, either up or down."],
+crave:["Blood sugar rises and then drops fast, so the brain asks for quick sugar.","Insulin resistance and sugar swings; poor sleep and stress make cravings stronger.","Skipped meals, low protein or fibre, and the days before a period.","You also have extreme thirst, frequent urination or blurred vision. Ask for a blood sugar test."],
+head:["Changing hormone levels, low blood sugar or short sleep may be triggering headaches.","Hormone fluctuation, poor sleep, stress and skipped meals.","Dehydration, eye strain, migraine, and too much screen time.","The headache is sudden and severe, or comes with vision changes, weakness or confusion. Get help urgently."],
+spot:["Small amounts of the womb lining are shedding because hormone levels are uneven.","Irregular or missed ovulation, and hormone fluctuation.","Contraceptives, pregnancy, infections, or thyroid problems.","It keeps happening, happens after sex, or pregnancy is possible."],
+heavy:["The womb lining kept growing because ovulation was missed, and it is now shedding heavily.","Missed ovulation leaves estrogen without its usual balance, so the lining gets thick.","Fibroids, polyps, thyroid problems, or clotting conditions.","You soak a pad every hour, pass large clots, or feel dizzy or weak. Get help soon."]};
+const PAT=[[['acne','hirs','hair'],'Acne and hair changes together usually share one cause: higher androgen levels.'],[['skin','crave','weight','fatigue'],'These often travel together when the body struggles to use insulin well, which is common in PCOS.'],[['spot','heavy','pelvic'],'Bleeding and pelvic changes together often trace back to irregular ovulation.']];
+function symInfo(keys){
+  if(!keys.length)return '';
+  let o=keys.map(k=>{const s=SYM.find(x=>x[0]===k),i=INFO[k];return i?`<details class="inf"><summary>${s[1]}</summary><p><b>What may be happening:</b> ${i[0]}</p><p><b>Why PCOS can cause it:</b> ${i[1]}</p><p><b>Other possible reasons:</b> ${i[2]}</p><p><b>Talk to a doctor if:</b> ${i[3]}</p></details>`:''}).join('');
+  PAT.forEach(([g,t])=>{if(g.filter(k=>keys.includes(k)).length>=2)o+=`<p class="pat">${t}</p>`});
+  return o+`<p class="note">General information to help you ask better questions. It can’t say what is causing your symptoms.</p>`;
+}
+function liveInfo(){const el=$('#sinfo');if(el)el.innerHTML=symInfo(SYM.filter(([k])=>$('#s_'+k)&&$('#s_'+k).checked).map(s=>s[0])).replace(/^(?=.)/,'<h3 style="margin-top:16px">What this may mean</h3>')}
+function symBoxes(){return SG.map(g=>`<div class="sg"><span class="hand">${g}</span><div class="chk">${SYM.filter(s=>s[2]===g).map(([k,n])=>`<label><input type="checkbox" id="s_${k}" onchange="liveInfo()"> ${n}</label>`).join('')}</div></div>`).join('')}
+function todayCard(){
+  const l=S.logs.find(x=>x.date===today),on=l?SYM.filter(([k])=>l[k]):[];
+  return `<div class="card" id="today"><h2>Today and what it may mean</h2>`+(l?(on.length?symInfo(on.map(s=>s[0])):'<p class="note">You checked in today with no symptoms ticked.</p>')+`<p class="note">Mood ${l.mood}/5, stress ${l.stress}/5, sleep ${l.sleep} h.</p>`:`<p class="note">No check-in yet today. <a href="#" onclick="go('log');return false">Add one</a> and your symptoms appear here.</p>`)+`</div>`;
+}
+function say(t,ok){msg={t,ok};render();toast(t)}
+function addPeriod(){
+  const d=$('#pd').value;
+  if(!d)return say('Pick a date for the period start.');
+  if(d>today)return say('Period start cannot be in the future.');
+  if(S.periods.some(p=>p.start===d))return say('That period start is already saved.');
+  S.periods.push({id:nid(),start:d});S.sample=false;save();say('Period start saved.',1);
+}
+function addLog(){
+  const d=$('#ld').value,sl=parseFloat($('#ls').value);
+  if(!d||d>today)return say('Choose a check-in date that is today or earlier.');
+  if(isNaN(sl)||sl<0||sl>24)return say('Sleep must be between 0 and 24 hours.');
+  const e={id:nid(),date:d,mood:+$('#lm').value,stress:+$('#lt').value,sleep:sl};
+  SYM.forEach(([k])=>e[k]=$('#s_'+k).checked);
+  S.logs=S.logs.filter(l=>l.date!==d);S.logs.push(e);save();tab='overview';msg=null;render();toast('Check-in saved. Your symptoms are updated on Home.');setTimeout(()=>{const t=$('#today');t&&t.scrollIntoView({behavior:'smooth'})},60);
+}
+function addLab(){
+  const n=$('#bn').value.trim(),u=$('#bu').value.trim(),v=parseFloat($('#bv').value),d=$('#bd').value;
+  if(!n)return say('Enter the test name.');
+  if(isNaN(v)||v<0)return say('Enter a value of 0 or more.');
+  if(!u)return say('Enter the unit so values stay comparable.');
+  if(!d||d>today)return say('Choose a test date that is today or earlier.');
+  S.labs.push({id:nid(),date:d,name:n,value:v,unit:u});save();say('Lab record saved.',1);
+}
+function del(k,i){S[k]=S[k].filter(x=>x.id!==i);save();render()}
+function resetSample(){seed();render()}
+function clearAll(){if(confirm('Delete all entries in this browser?')){S={periods:[],logs:[],labs:[],sample:false,name:S.name,pin:S.pin,onboarded:true};save();render()}}
+function go(t){tab=t;msg=null;render();window.scrollTo(0,0)}
+function render(){
+  $('#out').hidden=!U.cur;
+  if(gate())return;
+  $('#nav').innerHTML=TABS.map(([k,n,ic])=>`<button ${k===tab?'aria-current="page"':''} onclick="go('${k}')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></svg>${n}</button>`).join('');
+  $('#badge').textContent=S.sample?'Synthetic sample data':'Your data';
+  const v={overview,log:logView,history,summary:summaryView,me}[tab]();
+  $('#view').innerHTML=v+(msg&&tab==='log'?`<p class="msg ${msg.ok?'ok':'err'}" role="status">${msg.t}</p>`:'');
+  if(msg&&tab==='log')document.querySelector('.msg').scrollIntoView({block:'center'});
+  if(tab==='log')fillLog();
+}
+(async()=>{if(TOK){try{await enter()}catch(e){TOK=null;U.cur=null}}render()})();
+</script>
+</body>
+</html>
